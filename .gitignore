@@ -1,0 +1,41 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases and uploaded/runtime data
+data/
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Python environments and generated files
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+build/
+dist/
+*.egg-info/
+
+# Test, coverage, and application logs
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.log
+logs/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/

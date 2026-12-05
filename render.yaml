@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ugvle-manager
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /api/status
+    envVars:
+      - key: APP_TIMEZONE
+        value: Asia/Colombo
+      - key: DATABASE_PATH
+        value: /data/ugvle.sqlite3
+      - key: APP_USERNAME
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+    disk:
+      name: ugvle-manager-data
+      mountPath: /data
+      sizeGB: 1

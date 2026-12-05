@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="description" content="Your UCSC UGVLE academic planner and reminder dashboard.">
+  <title>UGVLE Manager</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">U</div>
+        <div><strong>UGVLE Manager</strong><small>UCSC academic planner</small></div>
+      </div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+        <button class="nav-item" data-page="deadlines"><span class="nav-icon">◷</span> Deadlines <span class="nav-count" id="nav-deadline-count">0</span></button>
+        <button class="nav-item" data-page="timetable"><span class="nav-icon">▤</span> Timetable</button>
+        <button class="nav-item" data-page="announcements"><span class="nav-icon">◉</span> Announcements <span class="nav-count" id="nav-change-count">0</span></button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card">
+          <span class="status-dot" id="connection-dot"></span>
+          <div><strong id="connection-title">Manual planning</strong><small id="connection-subtitle">No app or extension required</small></div>
+        </div>
+        <a class="sidebar-link" href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">Open UCSC UGVLE ↗</a>
+        <div class="sidebar-foot">Version 3.0 · Browser only</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Toggle menu">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><i>/</i><strong id="page-crumb">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <span class="sync-meta" id="last-sync">No install needed</span>
+          <a class="button button-secondary button-small" href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">Open Moodle ↗</a>
+          <button class="avatar" title="UGVLE Manager">U</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page active" id="page-dashboard">
+          <div class="page-heading">
+            <div><p class="eyebrow" id="today-label">YOUR ACADEMIC OVERVIEW</p><h1 id="greeting">Welcome back</h1><p class="muted">Keep track of what is due and what is changing.</p></div>
+            <button class="button button-primary" data-open-modal="event">＋ Add task</button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Upcoming deadlines</span><span class="stat-icon blue">◷</span></div><strong id="stat-upcoming">0</strong><small>Open academic activities</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Overdue</span><span class="stat-icon rose">!</span></div><strong id="stat-overdue">0</strong><small>Need your attention</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Lectures today</span><span class="stat-icon violet">▤</span></div><strong id="stat-lectures">0</strong><small>From your timetable</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Changes to review</span><span class="stat-icon amber">◉</span></div><strong id="stat-changes">0</strong><small>From captured VLE announcements</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel upcoming-panel">
+              <div class="panel-heading"><div><h2>Coming up</h2><p>Assignments, quizzes and calendar events</p></div><button class="text-button" data-go="deadlines">View all →</button></div>
+              <div id="dashboard-events" class="event-list empty-state"><div class="empty-icon">✓</div><strong>Nothing due yet</strong><span>Add a task or deadline to get started.</span></div>
+            </section>
+            <section class="panel today-panel">
+              <div class="panel-heading"><div><h2>Today's lectures</h2><p id="today-date">Your schedule for today</p></div><button class="text-button" data-go="timetable">Timetable →</button></div>
+              <div id="today-lectures" class="lecture-list empty-state"><div class="empty-icon">▤</div><strong>No lectures scheduled</strong><span>Add your weekly lecture times.</span></div>
+            </section>
+            <section class="panel changes-panel">
+              <div class="panel-heading"><div><h2>Schedule changes</h2><p>Review before applying changes</p></div><button class="text-button" data-go="announcements">All updates →</button></div>
+              <div id="dashboard-changes" class="change-list empty-state"><div class="empty-icon">◉</div><strong>No changes detected</strong><span>Review Moodle notices and add any schedule changes yourself.</span></div>
+            </section>
+            <section class="panel announcements-panel">
+              <div class="panel-heading"><div><h2>Latest announcements</h2><p>Recent course notices</p></div><button class="text-button" data-go="announcements">View all →</button></div>
+              <div id="dashboard-announcements" class="announcement-list empty-state"><div class="empty-icon">▤</div><strong>No announcements yet</strong><span>Open Moodle to read notices, then add important dates here.</span></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-deadlines">
+          <div class="page-heading"><div><p class="eyebrow">STAY AHEAD</p><h1>Deadlines & tasks</h1><p class="muted">One place for assignments, quizzes and your own reminders.</p></div><button class="button button-primary" data-open-modal="event">＋ Add task</button></div>
+          <div class="filter-row"><div class="filter-tabs" id="event-filters"><button class="filter-tab active" data-filter="all">All</button><button class="filter-tab" data-filter="assignment">Assignments</button><button class="filter-tab" data-filter="quiz">Quizzes</button><button class="filter-tab" data-filter="task">My tasks</button><button class="filter-tab" data-filter="overdue">Overdue</button></div><span class="muted small" id="event-count">0 items</span></div>
+          <div class="panel"><div id="all-events" class="event-list empty-state"><div class="empty-icon">◷</div><strong>No deadlines yet</strong><span>Add a task or deadline from the Moodle details you checked.</span></div></div>
+        </section>
+
+        <section class="page" id="page-timetable">
+          <div class="page-heading"><div><p class="eyebrow">YOUR WEEK, ORGANIZED</p><h1>Lecture timetable</h1><p class="muted">Manage recurring lectures and review schedule updates.</p></div><button class="button button-primary" data-open-modal="lecture">＋ Add lecture</button></div>
+          <div class="timetable-note"><span>✦</span><div><strong>Announcement-aware timetable</strong><p>Clear rescheduling notices are detected and suggested for review. Your timetable only changes after you approve a match.</p></div></div>
+          <div class="panel timetable-panel"><div class="week-grid" id="week-grid"></div></div>
+        </section>
+
+        <section class="page" id="page-announcements">
+          <div class="page-heading"><div><p class="eyebrow">WHAT'S CHANGED?</p><h1>Announcements & updates</h1><p class="muted">Review notices in Moodle and keep important dates in your planner.</p></div><a class="button button-secondary" href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">Open Moodle ↗</a></div>
+          <div class="two-column-page">
+            <section class="panel"><div class="panel-heading"><div><h2>Needs your review</h2><p>Suggestions extracted from announcement text</p></div></div><div class="change-list" id="all-changes"><div class="empty-state"><div class="empty-icon">◉</div><strong>Nothing to review</strong><span>Detected changes will appear here.</span></div></div></section>
+            <section class="panel"><div class="panel-heading"><div><h2>Course announcements</h2><p>Use Moodle for notices; add resulting deadlines in this planner.</p></div></div><div class="announcement-list" id="all-announcements"><div class="empty-state"><div class="empty-icon">▤</div><strong>No announcements saved</strong><span>This browser-only planner does not read your Moodle account.</span></div></div></section>
+          </div>
+        </section>
+
+        <section class="page" id="page-settings">
+          <div class="page-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Manage reminders for the information you add to your planner.</p></div></div>
+          <div class="settings-layout">
+            <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol purple">U</div><div><h2>Moodle</h2><p>Open Moodle separately and enter deadlines or lecture times here. This website does not access your Moodle login.</p></div><span class="pill pill-on">Manual</span></div><div class="setting-detail"><span>Moodle site</span><strong>ugvle.ucsc.cmb.ac.lk</strong></div><div class="setup-steps"><strong>No installation needed</strong><ol><li>Open this website in your browser.</li><li>Open Moodle in another tab and check your courses.</li><li>Add important assignments, quizzes and lectures with the buttons in this planner.</li></ol></div><p class="muted small">Your Moodle password is never requested or stored. Automatic import would require a browser add-on or an approved Moodle integration, so it is not enabled here.</p><a class="button button-secondary" href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">Open Moodle ↗</a></section>
+            <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol green">⌁</div><div><h2>Browser notifications</h2><p>Receive push reminders even when the app is not open.</p></div><span class="pill" id="push-pill">Not enabled</span></div><p class="setting-copy">Enable notifications in this browser. Push delivery also requires VAPID keys on the app server.</p><button class="button button-primary" id="enable-push">Enable browser notifications</button></section>
+            <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol orange">✉</div><div><h2>Email reminders</h2><p>Send important reminders to your inbox.</p></div><span class="pill" id="email-pill">Not configured</span></div><p class="setting-copy">Email reminders are configured by the website administrator. No mail app is needed.</p><button class="button button-secondary" id="test-notifications">Send test notification</button><p class="muted small" id="notification-result"></p></section>
+            <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol blue">◷</div><div><h2>Reminder schedule</h2><p>Default reminders before an event deadline.</p></div></div><div class="reminder-row"><span>24 hours before</span><span class="pill pill-on">Enabled</span></div><div class="reminder-row"><span>2 hours before</span><span class="pill pill-on">Enabled</span></div><div class="reminder-row"><span>1 hour before</span><span class="pill pill-on">Enabled</span></div><p class="muted small">The background scheduler checks every 15 minutes. Each reminder window is sent once per event.</p></section>
+          </div>
+        </section>
+
+        <footer class="app-footer"><span>UGVLE Manager · Browser only</span><span>Data stored securely on the website · <a href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">UCSC UGVLE</a></span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header"><div><p class="eyebrow" id="modal-eyebrow">NEW ITEM</p><h2 id="modal-title">Add task</h2></div><button class="icon-button" id="close-modal" aria-label="Close">×</button></div>
+      <form id="event-form" class="modal-form" hidden><label>Task or activity name<input name="title" required maxlength="180" placeholder="e.g. Submit Data Structures assignment"></label><label>Course / module<input name="course" placeholder="e.g. SCS 1201"></label><div class="form-grid"><label>Type<select name="kind"><option value="task">My task</option><option value="assignment">Assignment</option><option value="quiz">Quiz</option><option value="exam">Exam</option><option value="other">Other</option></select></label><label>Due date & time<input name="due_at" type="datetime-local"></label></div><label>Link (optional)<input name="url" type="url" placeholder="https://..."></label><label>Notes (optional)<textarea name="description" rows="3" placeholder="Anything to remember..."></textarea></label><div class="modal-actions"><button type="button" class="button button-secondary" id="cancel-modal">Cancel</button><button class="button button-primary" type="submit">Save task</button></div></form>
+      <form id="lecture-form" class="modal-form" hidden><label>Course / lecture name<input name="course" required maxlength="160" placeholder="e.g. Data Structures & Algorithms"></label><div class="form-grid"><label>Day<select name="day_of_week" required><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select></label><label>Venue<input name="venue" placeholder="e.g. Lab 2"></label></div><div class="form-grid"><label>Starts<input name="start_time" type="time" required></label><label>Ends<input name="end_time" type="time" required></label></div><label>Notes (optional)<input name="note" placeholder="Lecture / tutorial / practical"></label><div class="modal-actions"><button type="button" class="button button-secondary" id="cancel-modal-lecture">Cancel</button><button class="button button-primary" type="submit">Save lecture</button></div></form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
