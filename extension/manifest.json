@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "UGVLE Manager Companion",
+  "version": "3.1.0",
+  "description": "Capture visible courses, deadlines and announcements from UCSC UGVLE and sync them to UGVLE Manager.",
+  "permissions": ["storage", "alarms", "notifications", "activeTab"],
+  "host_permissions": [
+    "https://ugvle.ucsc.cmb.ac.lk/*",
+    "https://ugvle-manager.onrender.com/*"
+  ],
+  "background": {"service_worker": "service-worker.js"},
+  "action": {"default_popup": "popup.html", "default_title": "UGVLE Manager"},
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["https://ugvle.ucsc.cmb.ac.lk/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

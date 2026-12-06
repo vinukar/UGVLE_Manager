@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>UGVLE Manager</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><span class="mark">U</span><div><strong>UGVLE Manager</strong><small>Moodle capture</small></div><button id="settings" title="Settings">⚙</button></header>
+  <main>
+    <div class="status"><span class="dot"></span><span id="status">Checking connection…</span></div>
+    <div class="counts"><div><b id="course-count">0</b><span>Courses</span></div><div><b id="event-count">0</b><span>Deadlines</span></div><div><b id="announcement-count">0</b><span>Notices</span></div></div>
+    <p id="hint">Open a Moodle course, assignment, quiz, calendar or announcement page to capture its visible details.</p>
+    <button id="capture" class="primary">Capture this Moodle page</button>
+    <button id="sync" class="secondary">Sync saved captures</button>
+    <button id="backup" class="secondary">Export local backup</button>
+    <a id="dashboard" href="https://ugvle-manager.onrender.com" target="_blank">Open dashboard ↗</a>
+    <p class="fine">Chrome keeps the full local copy. Sync when a page is captured or with the button above; sync again after the free server restarts.</p>
+  </main>
+  <script src="popup.js"></script>
+</body></html>

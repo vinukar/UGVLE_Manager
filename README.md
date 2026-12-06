@@ -1,20 +1,29 @@
 # UGVLE Manager
 
-UGVLE Manager is a browser-based academic planner for UCSC students. Students use it by opening the website in a browser; they do not need to install a desktop app, mobile app, PWA, or browser extension.
+UGVLE Manager is a browser-based academic planner for UCSC students. The website opens in a browser with no desktop or mobile app install. Automatic Moodle capture requires the optional Chrome companion extension.
 
 ## Browser-only use
 
-The website provides a dashboard, manually entered assignments and deadlines, a weekly timetable, and reminders for information saved in the planner. Open Moodle in another browser tab, check your course pages, then add the important items in UGVLE Manager.
+The website provides a dashboard, assignments and deadlines, a weekly timetable, and reminders for saved information.
 
-This version does not sign in to Moodle, read Moodle pages, or use Moodle APIs. It never asks for your Moodle password. Automatic Moodle import is intentionally unavailable because a browser-only website cannot access your private Moodle session. The app server can send configured reminders after you add an item.
+The companion Chrome extension reads selected visible information from Moodle pages you open while signed in. It does not use Moodle APIs and never reads your Moodle password, cookies or browser storage. It keeps the captured information in Chrome's local extension storage and syncs it to the hosted dashboard.
+
+## Set up Moodle capture
+
+1. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select this project's `extension` folder.
+2. Open the extension settings and click **Generate key**. Copy the key into your Render service's **Environment** as `EXTENSION_SYNC_KEY`, then save and redeploy. Keep the key private.
+3. Return to extension settings, choose **Save and connect**, then **Test connection**.
+4. Open course, assignment, quiz, calendar and announcement pages in Moodle. The extension captures visible details; the popup has **Capture this Moodle page** and **Sync saved captures** buttons.
+
+The extension stores a local backup in that Chrome profile and re-sends all captured items when a page is captured, Chrome starts, or you press **Sync saved captures**. Render's free service uses temporary server storage, so the dashboard may be empty after a restart until the extension syncs again. Browser reminders can run only while Chrome is open. This setup costs nothing for the Render free instance, subject to Render's current free-tier limits.
 
 ## Hosting on Render
 
-Students need only the public HTTPS website URL. To deploy this project, push it to a private GitHub repository, then in Render choose **New → Blueprint**, connect that repository, and deploy the `render.yaml` blueprint. Render prompts you to set `APP_USERNAME` and `APP_PASSWORD`; choose private credentials and keep them secret. The blueprint configures the Docker build, Singapore region, HTTPS web service and a persistent disk mounted at `/data` for the SQLite database.
+Students need the public HTTPS website URL and the Chrome extension. To deploy this project, push it to a private GitHub repository, then in Render choose **New → Blueprint**, connect that repository, and deploy the `render.yaml` blueprint. Render prompts you to set `APP_USERNAME` and `APP_PASSWORD`; choose private credentials and keep them secret. The blueprint configures the Docker build and Singapore region.
 
-Render requires a paid web service for persistent disks. Do not remove the disk or point `DATABASE_PATH` outside `/data`, or planner data may be lost on redeploy/restart. Check Render's current [pricing](https://render.com/pricing) before deploying. Render documents its [Blueprint setup](https://render.com/docs/infrastructure-as-code), [Docker deployments](https://render.com/docs/docker) and [persistent disks](https://render.com/docs/disks).
+The blueprint uses Render's free service plan and temporary `/tmp` storage. For long-term retention without a paid database, rely on the Chrome extension's local backup and sync again after a restart. Render documents [Blueprint setup](https://render.com/docs/infrastructure-as-code) and [free service limits](https://render.com/docs/free).
 
-After the first successful deploy, open the `onrender.com` URL. The browser will ask for the app username and password. Share that URL with students; share credentials only with intended users. Email and browser push reminders are optional and require administrator configuration. SQLite and the built-in scheduler are intended for a single app process.
+After the first successful deploy, open the `onrender.com` URL. The browser will ask for the app username and password. Share that URL with intended users. The Render free service may sleep while idle; the first request after sleep can take longer. Server reminders are not reliable while it sleeps, so use the extension's local reminders for a no-cost setup.
 
 ## Local development
 
@@ -38,6 +47,6 @@ Email reminders require SMTP configuration on the server. Browser push requires 
 
 - Planner data is stored in the app server's database.
 - The app does not connect to Moodle or collect Moodle credentials.
-- Only enter Moodle links and academic information you want saved in the planner.
+- Only capture academic information you want saved in the planner.
 - Protect the server credentials, database backups and notification secrets.
 

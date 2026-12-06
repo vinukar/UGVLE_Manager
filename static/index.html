@@ -27,10 +27,10 @@
       <div class="sidebar-bottom">
         <div class="connection-card">
           <span class="status-dot" id="connection-dot"></span>
-          <div><strong id="connection-title">Manual planning</strong><small id="connection-subtitle">No app or extension required</small></div>
+          <div><strong id="connection-title">Moodle extension not synced</strong><small id="connection-subtitle">Your local Chrome copy is ready</small></div>
         </div>
         <a class="sidebar-link" href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">Open UCSC UGVLE ↗</a>
-        <div class="sidebar-foot">Version 3.0 · Browser only</div>
+        <div class="sidebar-foot">Version 3.1 · Chrome companion</div>
       </div>
     </aside>
 
@@ -39,7 +39,7 @@
         <button class="mobile-menu" id="mobile-menu" aria-label="Toggle menu">☰</button>
         <div class="breadcrumbs"><span>Workspace</span><i>/</i><strong id="page-crumb">Dashboard</strong></div>
         <div class="topbar-actions">
-          <span class="sync-meta" id="last-sync">No install needed</span>
+          <span class="sync-meta" id="last-sync">Waiting for extension</span>
           <a class="button button-secondary button-small" href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">Open Moodle ↗</a>
           <button class="avatar" title="UGVLE Manager">U</button>
         </div>
@@ -48,7 +48,7 @@
       <div class="content-wrap">
         <section class="page active" id="page-dashboard">
           <div class="page-heading">
-            <div><p class="eyebrow" id="today-label">YOUR ACADEMIC OVERVIEW</p><h1 id="greeting">Welcome back</h1><p class="muted">Keep track of what is due and what is changing.</p></div>
+            <div><p class="eyebrow" id="today-label">YOUR ACADEMIC OVERVIEW</p><h1 id="greeting">Welcome back</h1><p class="muted">Capture Moodle pages as you browse; the extension keeps a local backup.</p></div>
             <button class="button button-primary" data-open-modal="event">＋ Add task</button>
           </div>
           <div class="stats-grid">
@@ -100,14 +100,14 @@
         <section class="page" id="page-settings">
           <div class="page-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p class="muted">Manage reminders for the information you add to your planner.</p></div></div>
           <div class="settings-layout">
-            <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol purple">U</div><div><h2>Moodle</h2><p>Open Moodle separately and enter deadlines or lecture times here. This website does not access your Moodle login.</p></div><span class="pill pill-on">Manual</span></div><div class="setting-detail"><span>Moodle site</span><strong>ugvle.ucsc.cmb.ac.lk</strong></div><div class="setup-steps"><strong>No installation needed</strong><ol><li>Open this website in your browser.</li><li>Open Moodle in another tab and check your courses.</li><li>Add important assignments, quizzes and lectures with the buttons in this planner.</li></ol></div><p class="muted small">Your Moodle password is never requested or stored. Automatic import would require a browser add-on or an approved Moodle integration, so it is not enabled here.</p><a class="button button-secondary" href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">Open Moodle ↗</a></section>
+            <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol purple">U</div><div><h2>Moodle capture</h2><p>Use the Chrome companion to capture visible Moodle course, deadline and announcement details.</p></div><span class="pill" id="extension-pill">Not synced</span></div><div class="setting-detail"><span>Last sync</span><strong id="extension-last-sync">Not synced yet</strong></div><div class="setup-steps"><strong>Connect the extension</strong><ol><li>In Chrome, open <code>chrome://extensions</code>, turn on Developer mode, choose <b>Load unpacked</b>, and select the <code>extension</code> folder.</li><li>Open extension settings and choose <b>Generate key</b>.</li><li>Copy that value into this Render service's Environment settings as <code>EXTENSION_SYNC_KEY</code>; save and redeploy.</li><li>Return to extension settings, choose <b>Save and connect</b>, then <b>Test connection</b>.</li><li>Visit Moodle pages; use the popup's <b>Capture this Moodle page</b> or <b>Sync saved captures</b>.</li></ol></div><p class="muted small">No Moodle API, password or cookies are used. The extension keeps a local Chrome copy and syncs after captures or when you choose Sync. Render's free server storage is temporary, so sync again after it restarts. Browser reminders need Chrome to be open.</p><a class="button button-secondary" href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">Open Moodle ↗</a></section>
             <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol green">⌁</div><div><h2>Browser notifications</h2><p>Receive push reminders even when the app is not open.</p></div><span class="pill" id="push-pill">Not enabled</span></div><p class="setting-copy">Enable notifications in this browser. Push delivery also requires VAPID keys on the app server.</p><button class="button button-primary" id="enable-push">Enable browser notifications</button></section>
             <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol orange">✉</div><div><h2>Email reminders</h2><p>Send important reminders to your inbox.</p></div><span class="pill" id="email-pill">Not configured</span></div><p class="setting-copy">Email reminders are configured by the website administrator. No mail app is needed.</p><button class="button button-secondary" id="test-notifications">Send test notification</button><p class="muted small" id="notification-result"></p></section>
             <section class="panel settings-card"><div class="settings-title"><div class="settings-symbol blue">◷</div><div><h2>Reminder schedule</h2><p>Default reminders before an event deadline.</p></div></div><div class="reminder-row"><span>24 hours before</span><span class="pill pill-on">Enabled</span></div><div class="reminder-row"><span>2 hours before</span><span class="pill pill-on">Enabled</span></div><div class="reminder-row"><span>1 hour before</span><span class="pill pill-on">Enabled</span></div><p class="muted small">The background scheduler checks every 15 minutes. Each reminder window is sent once per event.</p></section>
           </div>
         </section>
 
-        <footer class="app-footer"><span>UGVLE Manager · Browser only</span><span>Data stored securely on the website · <a href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">UCSC UGVLE</a></span></footer>
+        <footer class="app-footer"><span>UGVLE Manager · Browser extension sync</span><span>Chrome keeps a local backup · <a href="https://ugvle.ucsc.cmb.ac.lk" target="_blank" rel="noreferrer">UCSC UGVLE</a></span></footer>
       </div>
     </main>
   </div>

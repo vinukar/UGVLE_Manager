@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import hmac
 import logging
 import os
 import smtplib
@@ -11,7 +13,7 @@ from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -28,6 +30,7 @@ load_dotenv(BASE_DIR / ".env")
 
 APP_NAME = "UGVLE Manager"
 MOODLE_URL = os.getenv("MOODLE_URL", "https://ugvle.ucsc.cmb.ac.lk").rstrip("/")
+EXTENSION_SYNC_KEY = os.getenv("EXTENSION_SYNC_KEY", "").strip()
 APP_TIMEZONE = os.getenv("APP_TIMEZONE", "Asia/Colombo")
 DB_PATH_VALUE = os.getenv("DATABASE_PATH", str(BASE_DIR / "data" / "ugvle.sqlite3"))
 DB_PATH = Path(DB_PATH_VALUE)
@@ -306,12 +309,22 @@ def add_security_headers(response):
     response.headers.setdefault("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
     if request.path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-store")
+    if request.path == "/api/extension/sync":
+        origin = request.headers.get("Origin", "")
+        if origin.startswith("chrome-extension://") and len(origin) < 100:
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Vary"] = "Origin"
+            response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-UGVLE-Extension-Key"
+            response.headers["Access-Control-Max-Age"] = "600"
     return response
 
 
 def protect_remote_access() -> None:
     @app.before_request
     def _auth_guard():
+        if request.path == "/api/extension/sync":
+            return None
         if request.method in {"POST", "PATCH", "DELETE", "PUT"}:
             origin = request.headers.get("Origin")
             if origin and urlparse(origin).netloc.lower() != request.host.lower():
@@ -351,10 +364,111 @@ def api_status():
     return jsonify({
         "app_name": APP_NAME,
         "moodle_url": MOODLE_URL,
+        "extension_sync_enabled": bool(EXTENSION_SYNC_KEY),
+        "last_sync": as_int(get_meta("last_sync")) or None,
+        "last_sync_iso": local_iso(as_int(get_meta("last_sync")) or None),
+        "last_sync_note": get_meta("last_sync_note", "No extension sync received yet."),
         "smtp_configured": bool(SMTP_HOST and SMTP_FROM and SMTP_TO),
         "push_configured": bool(webpush and VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY),
         "timezone": APP_TIMEZONE,
     })
+
+
+def safe_moodle_link(value: Any) -> str:
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    parsed = urlparse(urljoin(MOODLE_URL + "/", raw))
+    if parsed.scheme != "https" or parsed.hostname != urlparse(MOODLE_URL).hostname:
+        return ""
+    if parsed.username or parsed.password or parsed.port not in (None, 443):
+        return ""
+    blocked = {"sesskey", "token", "wstoken", "password", "pass", "sid", "sessionid", "key"}
+    query = [(key, val) for key, val in parse_qsl(parsed.query, keep_blank_values=True)
+             if key.lower() not in blocked]
+    return urlunparse(parsed._replace(query=urlencode(query), fragment=""))[:1000]
+
+
+def capture_key(kind: str, item: dict[str, Any]) -> str:
+    identity = str(item.get("external_id") or item.get("url") or "|".join(
+        str(item.get(key, "")) for key in ("title", "subject", "course")
+    ))
+    digest = hashlib.sha256(identity.encode("utf-8", "ignore")).hexdigest()[:32]
+    return f"extension:{kind}:{digest}"
+
+
+@app.route("/api/extension/sync", methods=["POST", "OPTIONS"])
+def extension_sync():
+    if request.method == "OPTIONS":
+        return ("", 204)
+    supplied = request.headers.get("X-UGVLE-Extension-Key", "")
+    if not EXTENSION_SYNC_KEY or not hmac.compare_digest(supplied, EXTENSION_SYNC_KEY):
+        return jsonify({"error": "Extension sync key is missing or invalid."}), 401
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Expected a JSON capture payload."}), 400
+    lists = [payload.get(name, []) for name in ("courses", "events", "announcements")]
+    if any(not isinstance(items, list) or len(items) > 500 for items in lists):
+        return jsonify({"error": "Each capture list must contain at most 500 items."}), 400
+
+    courses, events, announcements = lists
+    captured_at = now_ts()
+    counts = {"courses": 0, "events": 0, "announcements": 0}
+    with db() as conn:
+        for item in courses:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name", "")).strip()[:180]
+            url = safe_moodle_link(item.get("url"))
+            if not name:
+                continue
+            source_key = capture_key("course", item)
+            conn.execute(
+                "INSERT INTO courses(source_key,name,url,last_seen) VALUES(?,?,?,?) "
+                "ON CONFLICT(source_key) DO UPDATE SET name=excluded.name,url=excluded.url,last_seen=excluded.last_seen",
+                (source_key, name, url, captured_at),
+            )
+            counts["courses"] += 1
+
+        for item in events:
+            if not isinstance(item, dict):
+                continue
+            title = str(item.get("title", "")).strip()[:180]
+            due_at = as_int(item.get("due_at"))
+            if due_at > 10_000_000_000:
+                due_at //= 1000
+            if not title or due_at <= 0:
+                continue
+            kind = str(item.get("kind", "moodle_event")).lower()
+            if kind not in {"assignment", "quiz", "exam", "moodle_event"}:
+                kind = "moodle_event"
+            upsert_event(conn, capture_key("event", item), title,
+                         str(item.get("course", "")).strip()[:180], kind, due_at,
+                         safe_moodle_link(item.get("url")), str(item.get("description", ""))[:3000])
+            counts["events"] += 1
+
+        for item in announcements:
+            if not isinstance(item, dict):
+                continue
+            subject = str(item.get("subject", "")).strip()[:240]
+            if not subject:
+                continue
+            source_key = capture_key("announcement", item)
+            conn.execute(
+                "INSERT INTO announcements(source_key,course,subject,message,posted_at,url,created_at) "
+                "VALUES(?,?,?,?,?,?,?) ON CONFLICT(source_key) DO UPDATE SET "
+                "course=excluded.course,subject=excluded.subject,message=excluded.message,posted_at=excluded.posted_at,url=excluded.url",
+                (source_key, str(item.get("course", "")).strip()[:180], subject,
+                 str(item.get("message", "")).strip()[:5000], as_int(item.get("posted_at")) or None,
+                 safe_moodle_link(item.get("url")), captured_at),
+            )
+            counts["announcements"] += 1
+
+        conn.execute("INSERT OR REPLACE INTO app_meta(key,value) VALUES('last_sync',?)", (str(captured_at),))
+        conn.execute("INSERT OR REPLACE INTO app_meta(key,value) VALUES('last_sync_note',?)",
+                     (f"Synced {counts['courses']} courses, {counts['events']} dated activities and {counts['announcements']} announcements.",))
+    return jsonify({"ok": True, "received": counts, "synced_at": captured_at})
 
 
 @app.get("/api/dashboard")

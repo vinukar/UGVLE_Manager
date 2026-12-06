@@ -157,10 +157,18 @@ function renderAnnouncements(announcements, changes) {
   announcementsNode.innerHTML = announcements.length ? announcements.map(announcementRow).join('') : `<div class="empty-state"><div class="empty-icon">▤</div><strong>No announcements saved</strong><span>This browser-only planner does not read your Moodle account.</span></div>`;
 }
 function renderStatus(status) {
-  $('#connection-dot').classList.remove('online');
-  $('#connection-title').textContent = 'Manual planner';
-  $('#connection-subtitle').textContent = 'No installation or Moodle connection';
-  $('#last-sync').textContent = 'Browser-based';
+  const synced = !!status.last_sync;
+  $('#connection-dot').classList.toggle('online', synced);
+  $('#connection-title').textContent = synced ? 'Moodle extension synced' : 'Waiting for Moodle extension';
+  $('#connection-subtitle').textContent = status.extension_sync_enabled ? 'Local Chrome backup is enabled' : 'Add EXTENSION_SYNC_KEY on Render';
+  $('#last-sync').textContent = status.last_sync_iso ? `Synced ${new Intl.DateTimeFormat('en-LK',{hour:'numeric',minute:'2-digit'}).format(new Date(status.last_sync * 1000))}` : 'Waiting for extension';
+  const extensionPill = $('#extension-pill');
+  if (extensionPill) {
+    extensionPill.textContent = synced ? 'Synced' : status.extension_sync_enabled ? 'Ready' : 'Key needed';
+    extensionPill.className = `pill ${synced || status.extension_sync_enabled ? 'pill-on' : ''}`;
+  }
+  const extensionSync = $('#extension-last-sync');
+  if (extensionSync) extensionSync.textContent = status.last_sync_iso ? new Intl.DateTimeFormat('en-LK',{dateStyle:'medium',timeStyle:'short'}).format(new Date(status.last_sync * 1000)) : 'Not synced yet';
   $('#email-pill').textContent = status.smtp_configured ? 'Configured' : 'Not configured';
   $('#email-pill').className = `pill ${status.smtp_configured ? 'pill-on' : ''}`;
   $('#push-pill').textContent = status.push_configured ? 'Server ready' : 'Server setup needed';
